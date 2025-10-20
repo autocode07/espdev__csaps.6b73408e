@@ -455,6 +455,34 @@ class NdGridCubicSmoothingSpline:
             - 1: The cubic spline interpolant with natural condition
     """
 
+    def _make_spline(self):
+        sizey = [1] + list(self._ydata.shape)
+        ydata = self._ydata.reshape(sizey, order='F').copy()
+
+        # Perform coordinatewise smoothing spline computing
+        for i in range(self._ndim-1, -1, -1):
+            shape_i = (np.prod(sizey[:-1]), sizey[-1])
+            ydata_i = ydata.reshape(shape_i, order='F')
+
+            s = UnivariateCubicSmoothingSpline(
+                self._xdata[i], ydata_i, self._weights[i], self._smooth[i])
+
+            self._smooth[i] = s.smooth
+            sizey[-1] = s.spline.pieces * s.spline.order
+            ydata = s.spline.coeffs.reshape(sizey, order='F')
+
+            if self._ndim > 1:
+                axes = (0, self._ndim, *np.r_[1:self._ndim].tolist())
+                ydata = ydata.transpose(axes)
+                sizey = list(ydata.shape)
+
+        self._smooth = tuple(self._smooth)
+        self._spline = SplinePPForm(self._xdata, ydata)
+
+    @property
+    def spline(self) -> SplinePPForm:
+        return self._spline
+
     def __init__(self,
                  xdata: _GridDataType,
                  ydata: np.ndarray,
@@ -473,28 +501,6 @@ class NdGridCubicSmoothingSpline:
     @property
     def smooth(self) -> t.Tuple[float, ...]:
         return self._smooth
-
-    @property
-    def spline(self) -> SplinePPForm:
-        return self._spline
-
-    @staticmethod
-    def _prepare_grid_vectors(data, name) -> t.Tuple[np.ndarray, ...]:
-        if not isinstance(data, (tuple, list)):
-            raise TypeError('{} must be list/tuple of vectors'.format(name))
-
-        data = list(data)
-
-        for i, di in enumerate(data):
-            di = np.array(di, dtype=np.float64)
-            if di.ndim > 1:
-                raise ValueError('All {} elements must be vector'.format(name))
-            if di.size < 2:
-                raise ValueError(
-                    '{} must contain at least 2 data points'.format(name))
-            data[i] = di
-
-        return tuple(data)
 
     @classmethod
     def _prepare_data(cls, xdata, ydata, weights, smooth):
@@ -539,6 +545,24 @@ class NdGridCubicSmoothingSpline:
 
         return xdata, ydata, weights, smooth
 
+    @staticmethod
+    def _prepare_grid_vectors(data, name) -> t.Tuple[np.ndarray, ...]:
+        if not isinstance(data, (tuple, list)):
+            raise TypeError('{} must be list/tuple of vectors'.format(name))
+
+        data = list(data)
+
+        for i, di in enumerate(data):
+            di = np.array(di, dtype=np.float64)
+            if di.ndim > 1:
+                raise ValueError('All {} elements must be vector'.format(name))
+            if di.size < 2:
+                raise ValueError(
+                    '{} must contain at least 2 data points'.format(name))
+            data[i] = di
+
+        return tuple(data)
+
     def __call__(self, xi: _GridDataType) -> np.ndarray:
         xi = self._prepare_grid_vectors(xi, 'xi')
 
@@ -548,27 +572,3 @@ class NdGridCubicSmoothingSpline:
                     len(xi), self._ndim))
 
         return self._spline.evaluate(xi)
-
-    def _make_spline(self):
-        sizey = [1] + list(self._ydata.shape)
-        ydata = self._ydata.reshape(sizey, order='F').copy()
-
-        # Perform coordinatewise smoothing spline computing
-        for i in range(self._ndim-1, -1, -1):
-            shape_i = (np.prod(sizey[:-1]), sizey[-1])
-            ydata_i = ydata.reshape(shape_i, order='F')
-
-            s = UnivariateCubicSmoothingSpline(
-                self._xdata[i], ydata_i, self._weights[i], self._smooth[i])
-
-            self._smooth[i] = s.smooth
-            sizey[-1] = s.spline.pieces * s.spline.order
-            ydata = s.spline.coeffs.reshape(sizey, order='F')
-
-            if self._ndim > 1:
-                axes = (0, self._ndim, *np.r_[1:self._ndim].tolist())
-                ydata = ydata.transpose(axes)
-                sizey = list(ydata.shape)
-
-        self._smooth = tuple(self._smooth)
-        self._spline = SplinePPForm(self._xdata, ydata)
