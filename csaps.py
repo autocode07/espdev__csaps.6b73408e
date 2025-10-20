@@ -371,20 +371,12 @@ class MultivariateCubicSmoothingSpline:
 
     """
 
-    def __init__(self,
-                 data: _MultivariateData,
-                 tdata: t.Optional[_UnivariateDataType] = None,
-                 weights: t.Optional[_UnivariateDataType] = None,
-                 smooth: t.Optional[float] = None):
-        self._data, self._tdata = self._prepare_data(data, tdata)
-
-        # Use vectorization for compute spline for each dimension from t
-        self._univariate_spline = UnivariateCubicSmoothingSpline(
-            xdata=self._tdata,
-            ydata=self._data,
-            weights=weights,
-            smooth=smooth
-        )
+    def __init__(self, data: _MultivariateData, tdata: t.Optional[_UnivariateDataType]=None, weights: t.Optional[_UnivariateDataType]=None, smooth: t.Optional[float]=None):
+        """TODO: Implement this function"""
+        self.data = data
+        self.tdata = tdata
+        self.weights = weights
+        self.smooth = smooth
 
     def __call__(self, ti: _UnivariateDataType):
         return self._univariate_spline(ti)
