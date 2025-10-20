@@ -48,48 +48,6 @@ class SplinePPForm:
     """Spline representation in PP-form
     """
 
-    def __init__(self, breaks: _BreaksDataType, coeffs: np.ndarray, dim: int = 1):
-        self.gridded = isinstance(breaks, (tuple, list))
-        self.breaks = breaks
-        self.coeffs = coeffs
-        self.pieces = None  # type: t.Union[int, t.Tuple[int, ...]]
-        self.order = None  # type: t.Union[int, t.Tuple[int, ...]]
-
-        if self.gridded:
-            self.pieces = tuple(x.size - 1 for x in breaks)
-            self.order = tuple(s // p for s, p in zip(coeffs.shape[1:], self.pieces))
-            self.dim = len(breaks)
-        else:
-            self.pieces = np.prod(coeffs.shape[:-1]) // dim
-            self.order = coeffs.shape[-1]
-            self.dim = dim
-
-    def __str__(self):
-        return (
-            '{}\n'
-            '  gridded: {}\n'
-            '  breaks: {}\n'
-            '  coeffs: {}\n{}\n'
-            '  pieces: {}\n'
-            '  order: {}\n'
-            '  dim: {}\n'
-        ).format(self.__class__.__name__,
-                 self.gridded, self.breaks, self.coeffs.shape, self.coeffs,
-                 self.pieces, self.order, self.dim)
-
-    def evaluate(self, xi, shape=None):
-        """Evaluate spline on given data sites or grid
-
-        Parameters
-        ----------
-        xi: X data vector or list of vectors for multivariate spline
-        shape: tuple The shape for univariate case. It determines univariate vectorized Y data shape
-        """
-        if self.gridded:
-            return self._grid_evaluate(xi)
-        else:
-            return self._univariate_evaluate(xi, shape)
-
     def _univariate_evaluate(self, xi, shape):
         # For each data site, compute its break interval
         mesh = self.breaks[1:-1]
@@ -130,6 +88,35 @@ class SplinePPForm:
 
         return values
 
+    def __init__(self, breaks: _BreaksDataType, coeffs: np.ndarray, dim: int = 1):
+        self.gridded = isinstance(breaks, (tuple, list))
+        self.breaks = breaks
+        self.coeffs = coeffs
+        self.pieces = None  # type: t.Union[int, t.Tuple[int, ...]]
+        self.order = None  # type: t.Union[int, t.Tuple[int, ...]]
+
+        if self.gridded:
+            self.pieces = tuple(x.size - 1 for x in breaks)
+            self.order = tuple(s // p for s, p in zip(coeffs.shape[1:], self.pieces))
+            self.dim = len(breaks)
+        else:
+            self.pieces = np.prod(coeffs.shape[:-1]) // dim
+            self.order = coeffs.shape[-1]
+            self.dim = dim
+
+    def evaluate(self, xi, shape=None):
+        """Evaluate spline on given data sites or grid
+
+        Parameters
+        ----------
+        xi: X data vector or list of vectors for multivariate spline
+        shape: tuple The shape for univariate case. It determines univariate vectorized Y data shape
+        """
+        if self.gridded:
+            return self._grid_evaluate(xi)
+        else:
+            return self._univariate_evaluate(xi, shape)
+
     def _grid_evaluate(self, xi):
         yi = self.coeffs.copy()
         sizey = list(yi.shape)
@@ -148,6 +135,19 @@ class SplinePPForm:
             sizey = list(yi.shape)
 
         return yi.reshape(nsize, order='F')
+
+    def __str__(self):
+        return (
+            '{}\n'
+            '  gridded: {}\n'
+            '  breaks: {}\n'
+            '  coeffs: {}\n{}\n'
+            '  pieces: {}\n'
+            '  order: {}\n'
+            '  dim: {}\n'
+        ).format(self.__class__.__name__,
+                 self.gridded, self.breaks, self.coeffs.shape, self.coeffs,
+                 self.pieces, self.order, self.dim)
 
 
 class UnivariateCubicSmoothingSpline:
