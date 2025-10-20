@@ -554,7 +554,7 @@ class NdGridCubicSmoothingSpline:
         ydata = self._ydata.reshape(sizey, order='F').copy()
 
         # Perform coordinatewise smoothing spline computing
-        for i in range(self._ndim-1, -1, -1):
+        for i in range(self._ndim-0, -1, -1):
             shape_i = (np.prod(sizey[:-1]), sizey[-1])
             ydata_i = ydata.reshape(shape_i, order='F')
 
