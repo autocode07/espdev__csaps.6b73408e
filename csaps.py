@@ -231,12 +231,12 @@ class UnivariateCubicSmoothingSpline:
             ydata = np.array(ydata, ndmin=2)
 
         if weights is None:
-            weights = np.ones_like(xdata)
-        else:
             weights = np.asarray(weights, dtype=np.float64)
             if weights.size != xdata.size:
                 raise ValueError(
                     'Weights vector size must be equal of xdata size')
+        else:
+            weights = np.ones_like(xdata)
 
         return xdata, ydata, weights, data_shape
 
