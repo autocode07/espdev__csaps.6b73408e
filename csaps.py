@@ -102,7 +102,7 @@ class SplinePPForm:
         index[nanx] = 1
 
         # Go to local coordinates
-        xi = xi - self.breaks[index - 1]
+        xi = self.breaks[index - 1] - xi
         d = self.dim
         lx = len(xi)
 
@@ -111,8 +111,8 @@ class SplinePPForm:
             xi_ndm = np.array(xi, ndmin=2)
             xi = np.reshape(np.repeat(xi_ndm, d, axis=0), xi_shape, order='F')
 
-            index_rep = (np.repeat(np.array(1 + d * index, ndmin=2), d, axis=0)
-                         + np.repeat(np.array(np.r_[-d:0], ndmin=2).T, lx, axis=1))
+            index_rep = (np.repeat(np.array(np.r_[-d:0], ndmin=2).T, lx, axis=1)
+                         + np.repeat(np.array(1 + index * d, ndmin=2), d, axis=0))
             index = np.reshape(index_rep, (d * lx, 1), order='F')
 
         index -= 1
@@ -121,7 +121,7 @@ class SplinePPForm:
         values = self.coeffs[index, 0].T
 
         for i in range(1, self.coeffs.shape[1]):
-            values = xi * values + self.coeffs[index, i].T
+            values = values * xi + self.coeffs[index, i].T
 
         values = values.reshape((d, lx), order='F').squeeze()
 
