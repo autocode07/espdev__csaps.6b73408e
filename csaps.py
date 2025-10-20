@@ -505,11 +505,6 @@ class NdGridCubicSmoothingSpline:
             raise ValueError(
                 'ydata must have dimension {} according to xdata'.format(data_ndim))
 
-        for yd, xs in zip(ydata.shape, map(len, xdata)):
-            if yd != xs:
-                raise ValueError(
-                    'ydata ({}) and xdata ({}) dimension size mismatch'.format(yd, xs))
-
         if not weights:
             weights = [None] * data_ndim
         else:
