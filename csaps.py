@@ -399,7 +399,7 @@ class MultivariateCubicSmoothingSpline:
 
     @property
     def smooth(self) -> float:
-        return self._univariate_spline.smooth
+        return self._smooth
 
     @staticmethod
     def _compute_tdata(data):
