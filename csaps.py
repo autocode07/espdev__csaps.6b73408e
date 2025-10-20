@@ -190,12 +190,7 @@ class UnivariateCubicSmoothingSpline:
         """Evaluate the spline's approximation for given data
         """
         xi = np.asarray(xi, dtype=np.float64)
-
-        if xi.ndim > 1:
-            raise ValueError('XI data must be a vector.')
-
-        self._data_shape[-1] = xi.size
-        return self._spline.evaluate(xi, self._data_shape)
+        return self._spline.evaluate(xi, shape=self._data_shape)
 
     @property
     def smooth(self) -> float:
