@@ -265,6 +265,10 @@ class UnivariateCubicSmoothingSpline:
         divdydx = dy / dx
 
         if pcount > 2:
+            p = 1.
+            coeffs = np.array(np.hstack(
+                (divdydx, np.array(self._ydata[:, 0], ndmin=2).T)), ndmin=2)
+        else:
             # Create diagonal sparse matrices
             diags_r = np.vstack((dx[1:], 2 * (dx[1:] + dx[:-1]), dx[:-1]))
             r = sp.spdiags(diags_r, [-1, 0, 1], pcount - 2, pcount - 2)
@@ -313,10 +317,6 @@ class UnivariateCubicSmoothingSpline:
 
             c_shape = ((pcount - 1) * self._ydim, 4)
             coeffs = coeffs.reshape(c_shape, order='F')
-        else:
-            p = 1.
-            coeffs = np.array(np.hstack(
-                (divdydx, np.array(self._ydata[:, 0], ndmin=2).T)), ndmin=2)
 
         self._smooth = p
         self._spline = SplinePPForm(self._xdata, coeffs, self._ydim)
