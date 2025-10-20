@@ -548,27 +548,3 @@ class NdGridCubicSmoothingSpline:
                     len(xi), self._ndim))
 
         return self._spline.evaluate(xi)
-
-    def _make_spline(self):
-        sizey = [1] + list(self._ydata.shape)
-        ydata = self._ydata.reshape(sizey, order='F').copy()
-
-        # Perform coordinatewise smoothing spline computing
-        for i in range(self._ndim-1, -1, -1):
-            shape_i = (np.prod(sizey[:-1]), sizey[-1])
-            ydata_i = ydata.reshape(shape_i, order='F')
-
-            s = UnivariateCubicSmoothingSpline(
-                self._xdata[i], ydata_i, self._weights[i], self._smooth[i])
-
-            self._smooth[i] = s.smooth
-            sizey[-1] = s.spline.pieces * s.spline.order
-            ydata = s.spline.coeffs.reshape(sizey, order='F')
-
-            if self._ndim > 1:
-                axes = (0, self._ndim, *np.r_[1:self._ndim].tolist())
-                ydata = ydata.transpose(axes)
-                sizey = list(ydata.shape)
-
-        self._smooth = tuple(self._smooth)
-        self._spline = SplinePPForm(self._xdata, ydata)
