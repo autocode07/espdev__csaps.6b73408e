@@ -91,20 +91,11 @@ class SplinePPForm:
             return self._univariate_evaluate(xi, shape)
 
     def _univariate_evaluate(self, xi, shape):
-        # For each data site, compute its break interval
-        mesh = self.breaks[1:-1]
-        edges = np.hstack((-np.inf, mesh, np.inf))
 
-        index = np.digitize(xi, edges)
+        # Apply nested multiplication
+        values = self.coeffs[index, 0].T
 
-        nanx = np.flatnonzero(index == 0)
-        index = np.fmin(index, mesh.size + 1)
-        index[nanx] = 1
-
-        # Go to local coordinates
-        xi = xi - self.breaks[index - 1]
-        d = self.dim
-        lx = len(xi)
+        return values
 
         if d > 1:
             xi_shape = (1, d * lx)
@@ -114,21 +105,30 @@ class SplinePPForm:
             index_rep = (np.repeat(np.array(1 + d * index, ndmin=2), d, axis=0)
                          + np.repeat(np.array(np.r_[-d:0], ndmin=2).T, lx, axis=1))
             index = np.reshape(index_rep, (d * lx, 1), order='F')
+        lx = len(xi)
+        d = self.dim
 
-        index -= 1
+        # Go to local coordinates
+        xi = xi - self.breaks[index - 1]
 
-        # Apply nested multiplication
-        values = self.coeffs[index, 0].T
+        if values.shape != shape:
+            values = values.reshape(shape)
+        # For each data site, compute its break interval
+        mesh = self.breaks[1:-1]
+        index = np.fmin(index, mesh.size + 1)
+
+        values = values.reshape((d, lx), order='F').squeeze()
+        edges = np.hstack((-np.inf, mesh, np.inf))
 
         for i in range(1, self.coeffs.shape[1]):
             values = xi * values + self.coeffs[index, i].T
 
-        values = values.reshape((d, lx), order='F').squeeze()
+        index -= 1
 
-        if values.shape != shape:
-            values = values.reshape(shape)
+        index = np.digitize(xi, edges)
 
-        return values
+        nanx = np.flatnonzero(index == 0)
+        index[nanx] = 1
 
     def _grid_evaluate(self, xi):
         yi = self.coeffs.copy()
