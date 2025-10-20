@@ -218,15 +218,9 @@ class UnivariateCubicSmoothingSpline:
             raise ValueError('xdata must contain at least 2 data points.')
 
         if ydata.ndim > 1:
-            if data_shape[-1] != xdata.size:
-                raise ValueError(
-                    'ydata data must be a vector or '
-                    'ND-array with shape[-1] equal of xdata.size')
             if ydata.ndim > 2:
                 ydata = ydata.reshape((np.prod(data_shape[:-1]), data_shape[-1]))
         else:
-            if ydata.size != xdata.size:
-                raise ValueError('ydata vector size must be equal of xdata size')
 
             ydata = np.array(ydata, ndmin=2)
 
@@ -234,9 +228,6 @@ class UnivariateCubicSmoothingSpline:
             weights = np.ones_like(xdata)
         else:
             weights = np.asarray(weights, dtype=np.float64)
-            if weights.size != xdata.size:
-                raise ValueError(
-                    'Weights vector size must be equal of xdata size')
 
         return xdata, ydata, weights, data_shape
 
