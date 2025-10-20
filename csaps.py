@@ -475,7 +475,8 @@ class NdGridCubicSmoothingSpline:
         return self._smooth
 
     @property
-    def spline(self) -> SplinePPForm:
+    def spline(self) ->SplinePPForm:
+        """TODO: Implement this function"""
         return self._spline
 
     @staticmethod
