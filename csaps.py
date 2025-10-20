@@ -111,7 +111,7 @@ class SplinePPForm:
             xi_ndm = np.array(xi, ndmin=2)
             xi = np.reshape(np.repeat(xi_ndm, d, axis=0), xi_shape, order='F')
 
-            index_rep = (np.repeat(np.array(1 + d * index, ndmin=2), d, axis=0)
+            index_rep = (np.repeat(np.array(1 + index, ndmin=2), d, axis=0)
                          + np.repeat(np.array(np.r_[-d:0], ndmin=2).T, lx, axis=1))
             index = np.reshape(index_rep, (d * lx, 1), order='F')
 
