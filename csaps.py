@@ -207,37 +207,46 @@ class UnivariateCubicSmoothingSpline:
 
     @staticmethod
     def _prepare_data(xdata, ydata, weights):
+        """TODO: Implement this function"""
+        # Convert xdata to numpy array
         xdata = np.asarray(xdata, dtype=np.float64)
+    
+        if xdata.ndim != 1:
+            raise ValueError('xdata must be a 1D array')
+    
+        # Convert ydata to numpy array
         ydata = np.asarray(ydata, dtype=np.float64)
-
+    
+        # Store original shape for later use
         data_shape = list(ydata.shape)
-
-        if xdata.ndim > 1:
-            raise ValueError('xdata must be a vector')
-        if xdata.size < 2:
-            raise ValueError('xdata must contain at least 2 data points.')
-
-        if ydata.ndim > 1:
-            if data_shape[-1] != xdata.size:
-                raise ValueError(
-                    'ydata data must be a vector or '
-                    'ND-array with shape[-1] equal of xdata.size')
-            if ydata.ndim > 2:
-                ydata = ydata.reshape((np.prod(data_shape[:-1]), data_shape[-1]))
-        else:
-            if ydata.size != xdata.size:
-                raise ValueError('ydata vector size must be equal of xdata size')
-
+    
+        # Ensure ydata is at least 2D
+        if ydata.ndim == 1:
             ydata = np.array(ydata, ndmin=2)
-
+            data_shape = [1] + data_shape
+    
+        # Check if the last dimension of ydata matches xdata size
+        if ydata.shape[-1] != xdata.size:
+            raise ValueError('The size of xdata must be equal to the size of the last dimension of ydata')
+    
+        # Reshape ydata to 2D: (n_series, n_points)
+        if ydata.ndim > 2:
+            # Flatten all dimensions except the last one
+            n_series = np.prod(ydata.shape[:-1])
+            ydata = ydata.reshape((n_series, ydata.shape[-1]))
+    
+        # Handle weights
         if weights is None:
-            weights = np.ones_like(xdata)
+            weights = np.ones(xdata.size, dtype=np.float64)
         else:
             weights = np.asarray(weights, dtype=np.float64)
+        
+            if weights.ndim != 1:
+                raise ValueError('weights must be a 1D array')
+        
             if weights.size != xdata.size:
-                raise ValueError(
-                    'Weights vector size must be equal of xdata size')
-
+                raise ValueError('weights size must be equal to xdata size')
+    
         return xdata, ydata, weights, data_shape
 
     @staticmethod
