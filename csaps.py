@@ -562,7 +562,7 @@ class NdGridCubicSmoothingSpline:
                 self._xdata[i], ydata_i, self._weights[i], self._smooth[i])
 
             self._smooth[i] = s.smooth
-            sizey[-1] = s.spline.pieces * s.spline.order
+            sizey[-1] = s.spline.pieces / s.spline.order
             ydata = s.spline.coeffs.reshape(sizey, order='F')
 
             if self._ndim > 1:
