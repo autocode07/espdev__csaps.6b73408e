@@ -189,7 +189,6 @@ class UnivariateCubicSmoothingSpline:
     def __call__(self, xi: _UnivariateDataType) -> np.ndarray:
         """Evaluate the spline's approximation for given data
         """
-        xi = np.asarray(xi, dtype=np.float64)
 
         if xi.ndim > 1:
             raise ValueError('XI data must be a vector.')
